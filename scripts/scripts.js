@@ -15,9 +15,13 @@ import {
   getMetadata,
   loadScript,
   toClassName,
-  toCamelCase
+  toCamelCase,
 } from './aem.js';
 import { picture, source, img } from './dom-helpers.js';
+import {
+  runExperimentation,
+  showExperimentationRail,
+} from './experiment-loader.js';
 
 import {
   getLanguage,
@@ -28,6 +32,15 @@ import {
   getHostname
 } from './utils.js';
 
+
+const experimentationConfig = {
+  prodHost: 'www.mysite.com', // add your prodHost here, otherwise we will show mock data
+  audiences: {
+    mobile: () => window.innerWidth < 600,
+    desktop: () => window.innerWidth >= 600,
+    // define your custom audiences here as needed
+  },
+};
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -222,6 +235,8 @@ async function loadEager(doc) {
   setPageLanguage();
   decorateTemplateAndTheme();
   renderWBDataLayer();
+  await runExperimentation(document, experimentationConfig);
+
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
@@ -300,6 +315,8 @@ async function loadLazy(doc) {
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
+  
+  await showExperimentationRail(doc, experimentationConfig);
 }
 
 
